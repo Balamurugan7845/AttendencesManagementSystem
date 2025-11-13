@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quick-action-card {
+        transition: all 0.3s;
+        cursor: pointer;
+        border: 2px solid transparent;
+        border-radius: 15px;
+    }
+    
+    .quick-action-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        border-color: currentColor;
+    }
+    
+    .quick-action-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+    }
+    
+    .activity-item {
+        border-left: 3px solid #e3e6f0;
+        padding-left: 15px;
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .activity-item::before {
+        content: '';
+        position: absolute;
+        left: -8px;
+        top: 5px;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid #4e73df;
+    }
+    
+    .percentage-badge {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+    }
+    
+    .top-student {
+        transition: all 0.3s;
+    }
+    
+    .top-student:hover {
+        background-color: #f8f9fc;
+    }
+
+    .avatar-circle {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body text-white p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="mb-2">Welcome back, {{ session.username }}! 👋</h3>
+                        <p class="mb-0" style="opacity: 0.75;">Here's what's happening with your attendance system today.</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <h5 class="mb-0">{{ current_datetime }}</h5>
+                        <p class="mb-0" style="opacity: 0.75;">Current Date & Time</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-2" style="opacity: 0.75;">Total Students</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_students }}</h2>
+                        <small style="opacity: 0.75;">Active enrollments</small>
+                    </div>
+                    <div style="opacity: 0.5;">
+                        <i class="bi bi-people fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-2" style="opacity: 0.75;">Present Today</h6>
+                        <h2 class="mb-0 fw-bold">{{ present_today }}</h2>
+                        <small style="opacity: 0.75;">
+                            {% if total_students > 0 %}
+                            {{ "%.1f"|format((present_today / total_students * 100)) }}% attendance
+                            {% else %}
+                            0% attendance
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div style="opacity: 0.5;">
+                        <i class="bi bi-check-circle fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-danger text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-2" style="opacity: 0.75;">Absent Today</h6>
+                        <h2 class="mb-0 fw-bold">{{ absent_today }}</h2>
+                        <small style="opacity: 0.75;">Needs attention</small>
+                    </div>
+                    <div style="opacity: 0.5;">
+                        <i class="bi bi-x-circle fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-2" style="opacity: 0.75;">Total Classes</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_classes }}</h2>
+                        <small style="opacity: 0.75;">Active courses</small>
+                    </div>
+                    <div style="opacity: 0.5;">
+                        <i class="bi bi-book fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions & Attendance Chart -->
+<div class="row mb-4">
+    <!-- Quick Actions -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge-fill me-2 text-warning"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <!-- Mark Attendance -->
+                <div class="quick-action-card card mb-3 border-0 shadow-sm" 
+                     onclick="window.location.href='{{ url_for('attendance') }}'"
+                     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-body d-flex align-items-center text-white p-3">
+                        <div class="quick-action-icon bg-white me-3">
+                            <i class="bi bi-clipboard-check-fill text-primary"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold">Mark Attendance</h6>
+                            <small style="opacity: 0.9;">Record today's attendance</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Student -->
+                <div class="quick-action-card card mb-3 border-0 shadow-sm" 
+                     onclick="window.location.href='{{ url_for('students') }}'"
+                     style="background: linear-gradient(135deg, #1cc88a 0%, #17a673 100%);">
+                    <div class="card-body d-flex align-items-center text-white p-3">
+                        <div class="quick-action-icon bg-white me-3">
+                            <i class="bi bi-person-plus-fill text-success"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold">Add Student</h6>
+                            <small style="opacity: 0.9;">Register new student</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Reports -->
+                <div class="quick-action-card card mb-3 border-0 shadow-sm" 
+                     onclick="window.location.href='{{ url_for('reports') }}'"
+                     style="background: linear-gradient(135deg, #36b9cc 0%, #2c9faf 100%);">
+                    <div class="card-body d-flex align-items-center text-white p-3">
+                        <div class="quick-action-icon bg-white me-3">
+                            <i class="bi bi-bar-chart-fill text-info"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold">View Reports</h6>
+                            <small style="opacity: 0.9;">Analytics & insights</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manage Classes -->
+                <div class="quick-action-card card border-0 shadow-sm" 
+                     onclick="window.location.href='{{ url_for('classes') }}'"
+                     style="background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%);">
+                    <div class="card-body d-flex align-items-center text-white p-3">
+                        <div class="quick-action-icon bg-white me-3">
+                            <i class="bi bi-book-fill text-warning"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold">Manage Classes</h6>
+                            <small style="opacity: 0.9;">View & edit classes</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Chart -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2 text-primary"></i>Weekly Attendance Overview</h5>
+                <span class="badge bg-primary">Last 7 Days</span>
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="280"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Attendance & Top Students -->
+<div class="row mb-4">
+    <!-- Recent Attendance -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2 text-info"></i>Recent Attendance Records</h5>
+                <a href="{{ url_for('attendance') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_attendance %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th><i class="bi bi-person me-1"></i>Student Name</th>
+                                <th><i class="bi bi-book me-1"></i>Class</th>
+                                <th><i class="bi bi-calendar me-1"></i>Date</th>
+                                <th><i class="bi bi-check-circle me-1"></i>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in recent_attendance %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle bg-primary text-white me-2">
+                                            {{ record.first_name[0] }}{{ record.last_name[0] }}
+                                        </div>
+                                        <strong>{{ record.first_name }} {{ record.last_name }}</strong>
+                                    </div>
+                                </td>
+                                <td>{{ record.class_name }}</td>
+                                <td>
+                                    {% if record.attendance_date %}
+                                        {{ record.attendance_date.strftime('%b %d, %Y') }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if record.status == 'Present' %}
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>{{ record.status }}</span>
+                                    {% elif record.status == 'Absent' %}
+                                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>{{ record.status }}</span>
+                                    {% elif record.status == 'Late' %}
+                                        <span class="badge bg-warning"><i class="bi bi-clock me-1"></i>{{ record.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-info"><i class="bi bi-dash-circle me-1"></i>{{ record.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <p class="text-muted mt-3">No recent attendance records</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Students & Recent Activity -->
+    <div class="col-lg-4 mb-4">
+        <!-- Top Attendance Students -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="bi bi-trophy-fill me-2 text-warning"></i>Top Attendance</h5>
+            </div>
+            <div class="card-body">
+                {% if top_students %}
+                    {% for student in top_students %}
+                    <div class="top-student d-flex align-items-center mb-3 p-2 rounded">
+                        <div class="{% if loop.index == 1 %}bg-warning{% else %}bg-secondary{% endif %} text-white rounded-circle me-3" 
+                             style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                            {% if loop.index == 1 %}
+                                <i class="bi bi-trophy-fill"></i>
+                            {% else %}
+                                <strong>{{ loop.index }}</strong>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0">{{ student.first_name }} {{ student.last_name }}</h6>
+                            <small class="text-muted">{{ student.class_name }}</small>
+                        </div>
+                        <div class="text-end">
+                            <strong class="text-success">{{ student.attendance_percentage }}%</strong>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-trophy display-4 text-muted"></i>
+                    <p class="text-muted mt-2">No attendance data yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Class-wise Attendance Summary -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="bi bi-pie-chart-fill me-2 text-success"></i>Class-wise Attendance Summary (Today)</h5>
+            </div>
+            <div class="card-body">
+                {% if class_attendance %}
+                <div class="row">
+                    {% for class in class_attendance %}
+                    <div class="col-md-3 mb-3">
+                        <div class="card border">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted mb-2">{{ class.class_name }} - {{ class.section }}</h6>
+                                <div class="progress mb-2" style="height: 8px;">
+                                    <div class="progress-bar {% if class.percentage >= 75 %}bg-success{% else %}bg-warning{% endif %}" 
+                                         style="width: {{ class.percentage }}%"></div>
+                                </div>
+                                <h4 class="mb-0 {% if class.percentage >= 75 %}text-success{% else %}text-warning{% endif %}">
+                                    {{ class.percentage }}%
+                                </h4>
+                                <small class="text-muted">{{ class.present }}/{{ class.total }} students</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-pie-chart display-4 text-muted"></i>
+                    <p class="text-muted mt-3">No attendance marked for today</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Attendance Chart with Real Data
+const ctx = document.getElementById('attendanceChart');
+if (ctx) {
+    // Get weekly data from backend
+    const weeklyData = {{ weekly_chart_data|tojson|safe }};
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: weeklyData.labels,
+            datasets: [{
+                label: 'Present',
+                data: weeklyData.present,
+                borderColor: '#1cc88a',
+                backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3
+            }, {
+                label: 'Absent',
+                data: weeklyData.absent,
+                borderColor: '#e74a3b',
+                backgroundColor: 'rgba(231, 74, 59, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3
+            }, {
+                label: 'Late',
+                data: weeklyData.late,
+                borderColor: '#f6c23e',
+                backgroundColor: 'rgba(246, 194, 62, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 5
+                    }
+                }
+            },
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

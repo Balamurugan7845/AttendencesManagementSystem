@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Student Attendance System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-page {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Animated Background Circles */
+    .login-page::before {
+        content: '';
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        top: -250px;
+        left: -250px;
+        animation: float 20s infinite;
+    }
+    
+    .login-page::after {
+        content: '';
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        bottom: -200px;
+        right: -200px;
+        animation: float 15s infinite reverse;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-50px) rotate(180deg); }
+    }
+    
+    .auth-card {
+        position: relative;
+        z-index: 1;
+        border-radius: 20px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .card-header-gradient {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        border: none;
+    }
+    
+    .login-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        backdrop-filter: blur(10px);
+    }
+    
+    .form-control-custom {
+        border: 2px solid #e3e6f0;
+        border-radius: 10px;
+        padding: 12px 20px;
+        transition: all 0.3s;
+    }
+    
+    .form-control-custom:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    .input-group-custom {
+        position: relative;
+    }
+    
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #858796;
+        z-index: 10;
+    }
+    
+    .form-control-with-icon {
+        padding-left: 45px;
+    }
+    
+    .btn-login {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        border: none;
+        padding: 14px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-login::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        transition: left 0.5s;
+    }
+    
+    .btn-login:hover::before {
+        left: 100%;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(78, 115, 223, 0.4);
+    }
+    
+    .social-login-btn {
+        border: 2px solid #e3e6f0;
+        padding: 12px;
+        transition: all 0.3s;
+        background: white;
+    }
+    
+    .social-login-btn:hover {
+        border-color: #4e73df;
+        background: #f8f9fc;
+        transform: translateY(-2px);
+    }
+    
+    .feature-box {
+        background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .password-strength {
+        height: 4px;
+        background: #e3e6f0;
+        border-radius: 2px;
+        margin-top: 8px;
+        overflow: hidden;
+    }
+    
+    .password-strength-bar {
+        height: 100%;
+        width: 0;
+        transition: all 0.3s;
+        border-radius: 2px;
+    }
+    
+    .strength-weak { background: #e74a3b; width: 33%; }
+    .strength-medium { background: #f6c23e; width: 66%; }
+    .strength-strong { background: #1cc88a; width: 100%; }
+</style>
+{% endblock %}
+
+{% block login_content %}
+<div class="login-page">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-5">
+            <!-- Login Form Card -->
+            <div class="col-lg-5 col-md-7 col-sm-10">
+                <div class="card shadow-lg border-0 auth-card">
+                    <!-- Header -->
+                    <div class="card-header card-header-gradient text-white text-center py-4">
+                        <div class="login-icon">
+                            <i class="bi bi-person-circle" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h3 class="mb-1 fw-bold">Welcome Back!</h3>
+                        <p class="mb-0" style="opacity: 0.9;">Sign in to your account</p>
+                    </div>
+                    
+                    <!-- Body -->
+                    <div class="card-body p-4 p-md-5">
+                        {% if message %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endif %}
+                        
+                        <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+                            <!-- Email Input -->
+                            <div class="mb-4">
+                                <label for="email" class="form-label fw-semibold">
+                                    Email Address
+                                </label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-envelope-fill input-icon"></i>
+                                    <input type="email" class="form-control form-control-custom form-control-with-icon form-control-lg" 
+                                           id="email" name="email" 
+                                           placeholder="Enter your email" 
+                                           required autofocus>
+                                </div>
+                            </div>
+                            
+                            <!-- Password Input -->
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-semibold">
+                                    Password
+                                </label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-lock-fill input-icon"></i>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control form-control-custom form-control-with-icon form-control-lg" 
+                                               id="password" name="password" 
+                                               placeholder="Enter your password" 
+                                               required>
+                                        <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border-radius: 0 10px 10px 0;">
+                                            <i class="bi bi-eye" id="eyeIcon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="password-strength">
+                                    <div class="password-strength-bar" id="strengthBar"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Remember & Forgot -->
+                            <div class="mb-4 d-flex justify-content-between align-items-center">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="remember">
+                                    <label class="form-check-label" for="remember">
+                                        <i class="bi bi-check-circle me-1"></i>Remember me
+                                    </label>
+                                </div>
+                                <a href="#" class="text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                                    <i class="bi bi-question-circle me-1"></i>Forgot Password?
+                                </a>
+                            </div>
+                            
+                            <!-- Login Button -->
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-login btn-lg text-white">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                                </button>
+                            </div>
+
+                            <!-- Divider -->
+                            <div class="text-center">
+                                <div class="divider my-4">
+                                    <span class="divider-text">OR</span>
+                                </div>
+                            </div>
+
+                            <!-- Register Button -->
+                            <div class="d-grid">
+                                <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">
+                                    <i class="bi bi-person-plus-fill me-2"></i>Create New Account
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="card-footer text-center py-3 bg-light border-0">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Secure Login • Protected by SSL Encryption
+                        </small>
+                    </div>
+                </div>
+                
+                <!-- Quick Info -->
+                <!-- <div class="row mt-4 text-white">
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-box">
+                            <div class="feature-icon">
+                                <i class="bi bi-lightning-fill fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Fast & Secure</h6>
+                            <small style="opacity: 0.9;">Quick access to your dashboard</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-box">
+                            <div class="feature-icon">
+                                <i class="bi bi-phone-fill fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Mobile Ready</h6>
+                            <small style="opacity: 0.9;">Access from any device</small>
+                        </div>
+                    </div>
+                </div> -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-key-fill me-2"></i>Reset Password
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted">Enter your email address and we'll send you instructions to reset your password.</p>
+                <form id="forgotPasswordForm">
+                    <div class="mb-3">
+                        <label for="resetEmail" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control form-control-lg" id="resetEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-envelope-fill me-2"></i>Send Reset Link
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Toggle password visibility
+document.getElementById('togglePassword')?.addEventListener('click', function() {
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.classList.remove('bi-eye');
+        eyeIcon.classList.add('bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        eyeIcon.classList.remove('bi-eye-slash');
+        eyeIcon.classList.add('bi-eye');
+    }
+});
+
+// Password strength indicator (for visual feedback)
+document.getElementById('password')?.addEventListener('input', function() {
+    const password = this.value;
+    const strengthBar = document.getElementById('strengthBar');
+    
+    // Remove all strength classes
+    strengthBar.className = 'password-strength-bar';
+    
+    if (password.length === 0) {
+        return;
+    }
+    
+    // Simple strength check
+    let strength = 0;
+    if (password.length >= 6) strength++;
+    if (password.length >= 10) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+    
+    if (strength <= 2) {
+        strengthBar.classList.add('strength-weak');
+    } else if (strength <= 3) {
+        strengthBar.classList.add('strength-medium');
+    } else {
+        strengthBar.classList.add('strength-strong');
+    }
+});
+
+// Email validation animation
+document.getElementById('email')?.addEventListener('blur', function() {
+    const email = this.value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    if (email && emailRegex.test(email)) {
+        this.classList.add('is-valid');
+        this.classList.remove('is-invalid');
+    } else if (email) {
+        this.classList.add('is-invalid');
+        this.classList.remove('is-valid');
+    }
+});
+
+// Form submission loading state
+document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+    submitBtn.disabled = true;
+});
+
+// Forgot password form handling
+document.getElementById('forgotPasswordForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('resetEmail').value;
+    
+    // Show success message
+    alert(`Password reset link has been sent to ${email}`);
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('forgotPasswordModal'));
+    modal.hide();
+    
+    // Reset form
+    this.reset();
+});
+
+// Auto-dismiss alerts
+document.addEventListener('DOMContentLoaded', function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }, 5000);
+    });
+});
+</script>
+{% endblock %}

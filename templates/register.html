@@ -1,0 +1,653 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Student Attendance System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-page {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Animated Background Circles */
+    .register-page::before {
+        content: '';
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        top: -300px;
+        right: -300px;
+        animation: float 18s infinite;
+    }
+    
+    .register-page::after {
+        content: '';
+        position: absolute;
+        width: 450px;
+        height: 450px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        bottom: -225px;
+        left: -225px;
+        animation: float 22s infinite reverse;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-60px) rotate(180deg); }
+    }
+    
+    .auth-card {
+        position: relative;
+        z-index: 1;
+        border-radius: 20px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .card-header-gradient {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        border: none;
+    }
+    
+    .register-icon {
+        width: 85px;
+        height: 85px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        backdrop-filter: blur(10px);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .form-control-custom {
+        border: 2px solid #e3e6f0;
+        border-radius: 10px;
+        padding: 12px 20px;
+        transition: all 0.3s;
+    }
+    
+    .form-control-custom:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 0.25rem rgba(17, 153, 142, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    .input-group-custom {
+        position: relative;
+    }
+    
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #858796;
+        z-index: 10;
+        font-size: 1.1rem;
+    }
+    
+    .form-control-with-icon {
+        padding-left: 45px;
+    }
+    
+    .btn-register {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        border: none;
+        padding: 14px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-register::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        transition: left 0.5s;
+    }
+    
+    .btn-register:hover::before {
+        left: 100%;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(78, 115, 223, 0.4);
+    }
+    
+    .password-strength {
+        height: 5px;
+        background: #e3e6f0;
+        border-radius: 3px;
+        margin-top: 8px;
+        overflow: hidden;
+    }
+    
+    .password-strength-bar {
+        height: 100%;
+        width: 0;
+        transition: all 0.3s;
+        border-radius: 3px;
+    }
+    
+    .strength-weak { background: #e74a3b; width: 33%; }
+    .strength-medium { background: #f6c23e; width: 66%; }
+    .strength-strong { background: #1cc88a; width: 100%; }
+    
+    .role-card {
+        border: 2px solid #e3e6f0;
+        border-radius: 12px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: white;
+    }
+    
+    .role-card:hover {
+        border-color: #11998e;
+        background: #f8f9fc;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .role-card.selected {
+        border-color: #11998e;
+        background: linear-gradient(135deg, rgba(17,153,142,0.1) 0%, rgba(56,239,125,0.1) 100%);
+    }
+    
+    .role-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+    }
+    
+    .password-match-icon {
+        position: absolute;
+        right: 50px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.2rem;
+    }
+    
+    .step-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+    }
+    
+    .step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+    }
+    
+    .step::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        right: -50%;
+        height: 2px;
+        background: #e3e6f0;
+        z-index: -1;
+    }
+    
+    .step:last-child::before {
+        display: none;
+    }
+    
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        background: #e3e6f0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+    
+    .step.active .step-circle {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        color: white;
+    }
+    
+    .step.completed .step-circle {
+        color: #858796;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block login_content %}
+<div class="register-page">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-5">
+            <div class="col-lg-7 col-md-9 col-sm-11">
+                <div class="card shadow-lg border-0 auth-card">
+                    <!-- Header -->
+                    <div class="card-header card-header-gradient text-white text-center py-4">
+                        <div class="register-icon">
+                            <i class="bi bi-person-plus-fill" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h3 class="mb-1 fw-bold">Create Your Account</h3>
+                        <p class="mb-0" style="opacity: 0.9;">Join our attendance management system</p>
+                    </div>
+                    
+                    <!-- Body -->
+                    <div class="card-body p-4 p-md-5">
+                        {% if message %}
+                            <div class="alert alert-{{ message_type }} alert-dismissible fade show" role="alert">
+                                <i class="bi bi-{% if message_type == 'success' %}check-circle-fill{% else %}exclamation-triangle-fill{% endif %} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Progress Indicator -->
+                        <div class="step-indicator mb-4">
+                            <div class="step active" id="step1">
+                                <div class="step-circle">1</div>
+                                <small class="fw-semibold">Account Info</small>
+                            </div>
+                            <div class="step" id="step2">
+                                <div class="step-circle">2</div>
+                                <small>Security</small>
+                            </div>
+                            <div class="step" id="step3">
+                                <div class="step-circle">3</div>
+                                <small>Complete</small>
+                            </div>
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+                            <!-- Username -->
+                            <div class="mb-4">
+                                <label for="username" class="form-label fw-semibold">
+                                    <i class="bi bi-person-fill me-1 text-success"></i>Username
+                                </label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-person-fill input-icon"></i>
+                                    <input type="text" class="form-control form-control-custom form-control-with-icon form-control-lg" 
+                                           id="username" name="username" 
+                                           placeholder="Choose a unique username" 
+                                           pattern="[A-Za-z0-9]+" 
+                                           title="Only letters and numbers allowed"
+                                           required autofocus>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>Only letters and numbers allowed
+                                </small>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-4">
+                                <label for="email" class="form-label fw-semibold">
+                                    <i class="bi bi-envelope-fill me-1 text-success"></i>Email Address
+                                </label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-envelope-fill input-icon"></i>
+                                    <input type="email" class="form-control form-control-custom form-control-with-icon form-control-lg" 
+                                           id="email" name="email" 
+                                           placeholder="your.email@example.com" required>
+                                </div>
+                            </div>
+
+                            <!-- Role Selection -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold mb-3">
+                                    <i class="bi bi-award-fill me-1 text-success"></i>Select Your Role
+                                </label>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="role-card" onclick="selectRole('student', this)">
+                                            <div class="role-icon">
+                                                <i class="bi bi-person-fill text-white fs-4"></i>
+                                            </div>
+                                            <h6 class="text-center mb-0 fw-bold">Student</h6>
+                                            <small class="text-center d-block text-muted">Learn & Track</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="role-card" onclick="selectRole('teacher', this)">
+                                            <div class="role-icon">
+                                                <i class="bi bi-mortarboard-fill text-white fs-4"></i>
+                                            </div>
+                                            <h6 class="text-center mb-0 fw-bold">Teacher</h6>
+                                            <small class="text-center d-block text-muted">Manage Classes</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="role-card" onclick="selectRole('admin', this)">
+                                            <div class="role-icon">
+                                                <i class="bi bi-shield-fill text-white fs-4"></i>
+                                            </div>
+                                            <h6 class="text-center mb-0 fw-bold">Admin</h6>
+                                            <small class="text-center d-block text-muted">Full Control</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="role" name="role" value="student" required>
+                            </div>
+                            
+                            <!-- Password -->
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-semibold">
+                                    <i class="bi bi-lock-fill me-1 text-success"></i>Password
+                                </label>
+                                <div class="input-group-custom">
+                                    <i class="bi bi-lock-fill input-icon"></i>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control form-control-custom form-control-with-icon form-control-lg" 
+                                               id="password" name="password" 
+                                               placeholder="Create a strong password" 
+                                               minlength="6" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border-radius: 0 10px 10px 0;">
+                                            <i class="bi bi-eye" id="eyeIcon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="password-strength">
+                                    <div class="password-strength-bar" id="strengthBar"></div>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="bi bi-shield-check me-1"></i>Minimum 6 characters, include letters & numbers
+                                </small>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="mb-4">
+                                <label for="confirm_password" class="form-label fw-semibold">
+                                    <i class="bi bi-lock-fill me-1 text-success"></i>Confirm Password
+                                </label>
+                                <div class="input-group-custom position-relative">
+                                    <i class="bi bi-lock-fill input-icon"></i>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control form-control-custom form-control-with-icon form-control-lg" 
+                                               id="confirm_password" name="confirm_password" 
+                                               placeholder="Re-enter your password" 
+                                               minlength="6" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword" style="border-radius: 0 10px 10px 0;">
+                                            <i class="bi bi-eye" id="eyeIcon2"></i>
+                                        </button>
+                                    </div>
+                                    <i class="bi bi-check-circle-fill text-success password-match-icon" id="matchIcon" style="display: none;"></i>
+                                    <i class="bi bi-x-circle-fill text-danger password-match-icon" id="mismatchIcon" style="display: none;"></i>
+                                </div>
+                                <div id="passwordError" class="text-danger mt-2 fw-semibold" style="display: none;">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i>Passwords do not match!
+                                </div>
+                            </div>
+                            
+                            <!-- Terms & Conditions -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" class="text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#termsModal">Terms & Conditions</a> and <a href="#" class="text-decoration-none fw-semibold">Privacy Policy</a>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Register Button -->
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-register btn-lg text-white" id="registerBtn">
+                                    <i class="bi bi-person-check-fill me-2"></i>Create My Account
+                                </button>
+                            </div>
+
+                            <!-- Divider -->
+                            <div class="text-center">
+                                <div class="divider my-4">
+                                    <span class="divider-text">OR</span>
+                                </div>
+                            </div>
+
+                            <!-- Login Link -->
+                            <div class="d-grid">
+                                <a href="{{ url_for('login') }}" class="btn btn-outline-success btn-lg">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Existing Account
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="card-footer text-center py-3 bg-light border-0">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Secure Registration • Your data is protected
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms & Conditions Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-file-text-fill me-2"></i>Terms & Conditions
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="fw-bold">1. Acceptance of Terms</h6>
+                <p>By creating an account, you agree to comply with all terms and conditions.</p>
+                
+                <h6 class="fw-bold">2. User Responsibilities</h6>
+                <p>Users must maintain the confidentiality of their account credentials.</p>
+                
+                <h6 class="fw-bold">3. Data Privacy</h6>
+                <p>We respect your privacy and protect your personal information.</p>
+                
+                <h6 class="fw-bold">4. Acceptable Use</h6>
+                <p>The system should be used for educational and administrative purposes only.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">I Understand</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Role selection
+let selectedRole = 'student';
+document.querySelector('.role-card').classList.add('selected');
+
+function selectRole(role, element) {
+    selectedRole = role;
+    document.getElementById('role').value = role;
+    
+    document.querySelectorAll('.role-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    element.classList.add('selected');
+    
+    // Update step indicator
+    document.getElementById('step1').classList.add('completed');
+    document.getElementById('step2').classList.add('active');
+}
+
+// Toggle password visibility
+document.getElementById('togglePassword')?.addEventListener('click', function() {
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.classList.remove('bi-eye');
+        eyeIcon.classList.add('bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        eyeIcon.classList.remove('bi-eye-slash');
+        eyeIcon.classList.add('bi-eye');
+    }
+});
+
+// Toggle confirm password visibility
+document.getElementById('toggleConfirmPassword')?.addEventListener('click', function() {
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    const eyeIcon2 = document.getElementById('eyeIcon2');
+    
+    if (confirmPasswordInput.type === 'password') {
+        confirmPasswordInput.type = 'text';
+        eyeIcon2.classList.remove('bi-eye');
+        eyeIcon2.classList.add('bi-eye-slash');
+    } else {
+        confirmPasswordInput.type = 'password';
+        eyeIcon2.classList.remove('bi-eye-slash');
+        eyeIcon2.classList.add('bi-eye');
+    }
+});
+
+// Password strength indicator
+document.getElementById('password')?.addEventListener('input', function() {
+    const password = this.value;
+    const strengthBar = document.getElementById('strengthBar');
+    
+    strengthBar.className = 'password-strength-bar';
+    
+    if (password.length === 0) return;
+    
+    let strength = 0;
+    if (password.length >= 6) strength++;
+    if (password.length >= 10) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+    
+    if (strength <= 2) {
+        strengthBar.classList.add('strength-weak');
+    } else if (strength <= 3) {
+        strengthBar.classList.add('strength-medium');
+    } else {
+        strengthBar.classList.add('strength-strong');
+    }
+});
+
+// Password match validation
+const password = document.getElementById('password');
+const confirmPassword = document.getElementById('confirm_password');
+const passwordError = document.getElementById('passwordError');
+const registerBtn = document.getElementById('registerBtn');
+const matchIcon = document.getElementById('matchIcon');
+const mismatchIcon = document.getElementById('mismatchIcon');
+
+function validatePassword() {
+    if (confirmPassword.value === '') {
+        passwordError.style.display = 'none';
+        matchIcon.style.display = 'none';
+        mismatchIcon.style.display = 'none';
+        confirmPassword.classList.remove('is-invalid', 'is-valid');
+        registerBtn.disabled = false;
+        return;
+    }
+    
+    if (password.value !== confirmPassword.value) {
+        passwordError.style.display = 'block';
+        matchIcon.style.display = 'none';
+        mismatchIcon.style.display = 'block';
+        confirmPassword.classList.add('is-invalid');
+        confirmPassword.classList.remove('is-valid');
+        registerBtn.disabled = true;
+    } else {
+        passwordError.style.display = 'none';
+        matchIcon.style.display = 'block';
+        mismatchIcon.style.display = 'none';
+        confirmPassword.classList.remove('is-invalid');
+        confirmPassword.classList.add('is-valid');
+        registerBtn.disabled = false;
+        
+        // Update step indicator
+        document.getElementById('step2').classList.add('completed');
+        document.getElementById('step3').classList.add('active');
+    }
+}
+
+password.addEventListener('input', validatePassword);
+confirmPassword.addEventListener('input', validatePassword);
+
+// Email validation
+document.getElementById('email')?.addEventListener('blur', function() {
+    const email = this.value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    if (email && emailRegex.test(email)) {
+        this.classList.add('is-valid');
+        this.classList.remove('is-invalid');
+    } else if (email) {
+        this.classList.add('is-invalid');
+        this.classList.remove('is-valid');
+    }
+});
+
+// Form submission
+document.getElementById('registerForm')?.addEventListener('submit', function(e) {
+    if (password.value !== confirmPassword.value) {
+        e.preventDefault();
+        passwordError.style.display = 'block';
+        confirmPassword.focus();
+        return;
+    }
+    
+    const submitBtn = registerBtn;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+    submitBtn.disabled = true;
+});
+
+// Auto-dismiss alerts
+document.addEventListener('DOMContentLoaded', function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }, 5000);
+    });
+});
+</script>
+{% endblock %}

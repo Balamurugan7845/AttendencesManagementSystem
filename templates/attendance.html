@@ -1,0 +1,543 @@
+{% extends "base.html" %}
+
+{% block page_title %}Mark Attendance{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .student-row {
+        transition: all 0.3s ease;
+    }
+    
+    .student-row:hover {
+        background-color: #f8f9fc;
+        transform: scale(1.01);
+    }
+    
+    .radio-label {
+        cursor: pointer;
+        padding: 8px 16px;
+        border-radius: 6px;
+        margin: 0 5px;
+        transition: all 0.3s;
+        display: inline-block;
+        border: 2px solid transparent;
+        font-weight: 500;
+    }
+    
+    .radio-label:hover {
+        background-color: #f0f0f0;
+    }
+    
+    .radio-label input[type="radio"] {
+        display: none;
+    }
+    
+    .radio-label.present-label {
+        color: #1cc88a;
+        border-color: #e3f9f0;
+    }
+    
+    .radio-label.present-label:has(input:checked) {
+        background-color: #1cc88a;
+        color: white;
+        border-color: #1cc88a;
+    }
+    
+    .radio-label.absent-label {
+        color: #e74a3b;
+        border-color: #fce9e7;
+    }
+    
+    .radio-label.absent-label:has(input:checked) {
+        background-color: #e74a3b;
+        color: white;
+        border-color: #e74a3b;
+    }
+    
+    .radio-label.late-label {
+        color: #f6c23e;
+        border-color: #fef8e7;
+    }
+    
+    .radio-label.late-label:has(input:checked) {
+        background-color: #f6c23e;
+        color: white;
+        border-color: #f6c23e;
+    }
+    
+    .radio-label.halfday-label {
+        color: #36b9cc;
+        border-color: #e7f8fa;
+    }
+    
+    .radio-label.halfday-label:has(input:checked) {
+        background-color: #36b9cc;
+        color: white;
+        border-color: #36b9cc;
+    }
+    
+    .student-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1rem;
+        color: white;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .attendance-stats {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .stat-box {
+        flex: 1;
+        min-width: 120px;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        border: 2px solid;
+    }
+    
+    .stat-box.present {
+        background-color: #e3f9f0;
+        border-color: #1cc88a;
+    }
+    
+    .stat-box.absent {
+        background-color: #fce9e7;
+        border-color: #e74a3b;
+    }
+    
+    .stat-box.late {
+        background-color: #fef8e7;
+        border-color: #f6c23e;
+    }
+    
+    .stat-box.halfday {
+        background-color: #e7f8fa;
+        border-color: #36b9cc;
+    }
+    
+    .filter-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,.15);
+    }
+    
+    .quick-action-btn {
+        border: 2px solid;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .quick-action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm attendance-header">
+            <div class="card-body text-white p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="mb-2"><i class="bi bi-clipboard2-check-fill me-2"></i>Attendance Management</h3>
+                        <p class="mb-0" style="opacity: 0.85;">Select class, date and mark student attendance</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <h5 class="mb-0"><i class="bi bi-calendar3 me-2"></i>{{ selected_date }}</h5>
+                        <p class="mb-0" style="opacity: 0.75;">Today's Date</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card filter-card shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-funnel-fill me-2"></i>Select Class & Date</h5>
+                    <span class="badge bg-primary">Step 1 of 2</span>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('attendance') }}" id="filterForm">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-book-fill me-1 text-primary"></i>Select Class
+                            </label>
+                            <select class="form-select form-select-lg" name="class_id" id="class_id" required>
+                                <option value="">-- Choose a class --</option>
+                                {% for class in classes %}
+                                <option value="{{ class.class_id }}" 
+                                    {% if selected_class == class.class_id|string %}selected{% endif %}>
+                                    {{ class.class_name }} - {{ class.section }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-calendar-event me-1 text-primary"></i>Select Date
+                            </label>
+                            <input type="date" class="form-select form-select-lg" 
+                                   name="attendance_date" id="attendance_date" 
+                                   value="{{ selected_date }}" required>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold d-block">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-search me-2"></i>Load Students
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if students %}
+<!-- Quick Actions -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-success quick-action-btn" onclick="markAll('Present')">
+                <i class="bi bi-check-circle-fill me-2"></i>Mark All Present
+            </button>
+            <button type="button" class="btn btn-danger quick-action-btn" onclick="markAll('Absent')">
+                <i class="bi bi-x-circle-fill me-2"></i>Mark All Absent
+            </button>
+            <button type="button" class="btn btn-warning quick-action-btn" onclick="markAll('Late')">
+                <i class="bi bi-clock-fill me-2"></i>Mark All Late
+            </button>
+            <button type="button" class="btn btn-secondary quick-action-btn" onclick="clearAll()">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>Clear All
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Table -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people-fill me-2"></i>Student Attendance 
+                        <span class="badge bg-info ms-2">{{ students|length }} Students</span>
+                    </h5>
+                    <button type="button" class="btn btn-success" id="saveAttendanceBtn">
+                        <i class="bi bi-save-fill me-2"></i>Save Attendance
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead style="background: linear-gradient(135deg, #f8f9fc 0%, #e9ecef 100%);">
+                            <tr>
+                                <th class="py-3 ps-4" width="5%">#</th>
+                                <th class="py-3" width="15%">Roll Number</th>
+                                <th class="py-3" width="30%">Student Name</th>
+                                <th class="py-3" width="10%">Gender</th>
+                                <th class="py-3 text-center" width="40%">Mark Attendance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr class="student-row">
+                                <td class="ps-4">{{ loop.index }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ student.roll_number }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="student-avatar me-3">
+                                            {{ student.first_name[0] }}{{ student.last_name[0] }}
+                                        </div>
+                                        <div>
+                                            <strong>{{ student.first_name }} {{ student.last_name }}</strong>
+                                            <br>
+                                            <small class="text-muted">
+                                                {% if student.attendance_status != 'Not Marked' %}
+                                                    Current: <span class="badge 
+                                                        {% if student.attendance_status == 'Present' %}bg-success
+                                                        {% elif student.attendance_status == 'Absent' %}bg-danger
+                                                        {% elif student.attendance_status == 'Late' %}bg-warning
+                                                        {% else %}bg-info{% endif %}">
+                                                        {{ student.attendance_status }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-muted">Not marked yet</span>
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if student.gender == 'Male' %}
+                                        <i class="bi bi-gender-male text-primary"></i> Male
+                                    {% elif student.gender == 'Female' %}
+                                        <i class="bi bi-gender-female text-danger"></i> Female
+                                    {% else %}
+                                        <i class="bi bi-gender-ambiguous"></i> Other
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <label class="radio-label present-label">
+                                            <input type="radio" name="status_{{ student.student_id }}" 
+                                                   value="Present" data-student="{{ student.student_id }}"
+                                                   {% if student.attendance_status == 'Present' %}checked{% endif %}>
+                                            <i class="bi bi-check-circle-fill me-1"></i>Present
+                                        </label>
+                                        
+                                        <label class="radio-label absent-label">
+                                            <input type="radio" name="status_{{ student.student_id }}" 
+                                                   value="Absent" data-student="{{ student.student_id }}"
+                                                   {% if student.attendance_status == 'Absent' %}checked{% endif %}>
+                                            <i class="bi bi-x-circle-fill me-1"></i>Absent
+                                        </label>
+                                        
+                                        <label class="radio-label late-label">
+                                            <input type="radio" name="status_{{ student.student_id }}" 
+                                                   value="Late" data-student="{{ student.student_id }}"
+                                                   {% if student.attendance_status == 'Late' %}checked{% endif %}>
+                                            <i class="bi bi-clock-fill me-1"></i>Late
+                                        </label>
+                                        
+                                        <label class="radio-label halfday-label">
+                                            <input type="radio" name="status_{{ student.student_id }}" 
+                                                   value="Half Day" data-student="{{ student.student_id }}"
+                                                   {% if student.attendance_status == 'Half Day' %}checked{% endif %}>
+                                            <i class="bi bi-hourglass-split me-1"></i>Half Day
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-0 py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-muted">
+                        <i class="bi bi-info-circle me-2"></i>Total: {{ students|length }} students
+                    </div>
+                    <button type="button" class="btn btn-success btn-lg" id="saveAttendanceBtnBottom">
+                        <i class="bi bi-cloud-upload-fill me-2"></i>Save All Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Live Statistics -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Live Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="attendance-stats">
+                    <div class="stat-box present">
+                        <i class="bi bi-check-circle-fill fs-3 text-success"></i>
+                        <h3 class="mb-0 mt-2 text-success" id="presentCount">0</h3>
+                        <small class="text-muted">Present</small>
+                    </div>
+                    <div class="stat-box absent">
+                        <i class="bi bi-x-circle-fill fs-3 text-danger"></i>
+                        <h3 class="mb-0 mt-2 text-danger" id="absentCount">0</h3>
+                        <small class="text-muted">Absent</small>
+                    </div>
+                    <div class="stat-box late">
+                        <i class="bi bi-clock-fill fs-3 text-warning"></i>
+                        <h3 class="mb-0 mt-2 text-warning" id="lateCount">0</h3>
+                        <small class="text-muted">Late</small>
+                    </div>
+                    <div class="stat-box halfday">
+                        <i class="bi bi-hourglass-split fs-3 text-info"></i>
+                        <h3 class="mb-0 mt-2 text-info" id="halfdayCount">0</h3>
+                        <small class="text-muted">Half Day</small>
+                    </div>
+                    <div class="stat-box" style="background-color: #f8f9fc; border-color: #858796;">
+                        <i class="bi bi-question-circle-fill fs-3 text-secondary"></i>
+                        <h3 class="mb-0 mt-2 text-secondary" id="notMarkedCount">{{ students|length }}</h3>
+                        <small class="text-muted">Not Marked</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- Empty State -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                <h4 class="text-muted">No Students Found</h4>
+                <p class="text-muted">Please select a class and date to load students</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Update statistics in real-time
+function updateStats() {
+    let present = 0, absent = 0, late = 0, halfday = 0, notMarked = 0;
+    
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        if (radio.checked) {
+            if (radio.value === 'Present') present++;
+            else if (radio.value === 'Absent') absent++;
+            else if (radio.value === 'Late') late++;
+            else if (radio.value === 'Half Day') halfday++;
+        }
+    });
+    
+    const totalStudents = {{ students|length if students else 0 }};
+    notMarked = totalStudents - (present + absent + late + halfday);
+    
+    document.getElementById('presentCount').textContent = present;
+    document.getElementById('absentCount').textContent = absent;
+    document.getElementById('lateCount').textContent = late;
+    document.getElementById('halfdayCount').textContent = halfday;
+    document.getElementById('notMarkedCount').textContent = notMarked;
+}
+
+// Quick action functions
+function markAll(status) {
+    document.querySelectorAll(`input[value="${status}"]`).forEach(radio => {
+        radio.checked = true;
+    });
+    updateStats();
+}
+
+function clearAll() {
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.checked = false;
+    });
+    updateStats();
+}
+
+// Listen to radio changes
+document.querySelectorAll('input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', updateStats);
+});
+
+// Save attendance function
+function saveAttendance() {
+    const classId = '{{ selected_class }}';
+    const attendanceDate = '{{ selected_date }}';
+    const attendance = [];
+    
+    let hasUnchecked = false;
+    
+    document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
+        attendance.push({
+            student_id: radio.dataset.student,
+            status: radio.value
+        });
+    });
+    
+    // Check if all students are marked
+    const totalStudents = {{ students|length if students else 0 }};
+    if (attendance.length < totalStudents) {
+        if (!confirm(`Warning: ${totalStudents - attendance.length} student(s) not marked. Continue anyway?`)) {
+            return;
+        }
+    }
+    
+    if (attendance.length === 0) {
+        alert('Please mark at least one student!');
+        return;
+    }
+    
+    // Show loading
+    const saveBtn = document.getElementById('saveAttendanceBtn');
+    const originalText = saveBtn.innerHTML;
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+    
+    fetch('{{ url_for("mark_attendance") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            class_id: classId,
+            attendance_date: attendanceDate,
+            attendance: attendance
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalText;
+        
+        if(data.success) {
+            // Success alert
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.innerHTML = `
+                <i class="bi bi-check-circle-fill me-2"></i>
+                ${data.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container-fluid').insertBefore(alert, document.querySelector('.row'));
+            
+            // Auto dismiss after 3 seconds
+            setTimeout(() => alert.remove(), 3000);
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalText;
+        alert('Error saving attendance!');
+        console.error('Error:', error);
+    });
+}
+
+// Attach save function to both buttons
+document.getElementById('saveAttendanceBtn')?.addEventListener('click', saveAttendance);
+document.getElementById('saveAttendanceBtnBottom')?.addEventListener('click', saveAttendance);
+
+// Initialize stats on page load
+updateStats();
+</script>
+{% endblock %}

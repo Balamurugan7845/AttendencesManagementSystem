@@ -1,0 +1,676 @@
+{% extends "base.html" %}
+
+{% block page_title %}Students Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .students-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .student-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: white;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .student-row {
+        transition: all 0.3s;
+    }
+    
+    .student-row:hover {
+        background-color: #f8f9fc;
+        transform: scale(1.01);
+    }
+    
+    .action-btn {
+        padding: 5px 10px;
+        margin: 0 2px;
+        transition: all 0.3s;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .search-box {
+        position: relative;
+    }
+    
+    .search-box .search-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #858796;
+    }
+    
+    .search-box input {
+        padding-left: 45px;
+    }
+    
+    .stat-card {
+        border-left: 4px solid;
+        transition: all 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 2rem 0 rgba(58,59,69,.3);
+    }
+    
+    .profile-detail {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        padding: 10px;
+        background: #f8f9fc;
+        border-radius: 8px;
+    }
+    
+    .profile-detail i {
+        font-size: 1.5rem;
+        width: 40px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm students-header">
+            <div class="card-body text-white p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="mb-2"><i class="bi bi-people-fill me-2"></i>Students Management</h3>
+                        <p class="mb-0" style="opacity: 0.85;">Manage all student records, enrollments, and information</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                            <i class="bi bi-person-plus-fill me-2"></i>Add New Student
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow h-100" style="border-left-color: #4e73df !important;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-uppercase text-primary fw-bold mb-1" style="font-size: 0.75rem;">Total Students</div>
+                        <div class="h4 mb-0 fw-bold">{{ students|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people-fill fs-2 text-primary" style="opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow h-100" style="border-left-color: #1cc88a !important;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-uppercase text-success fw-bold mb-1" style="font-size: 0.75rem;">Male Students</div>
+                        <div class="h4 mb-0 fw-bold">{{ students|selectattr('gender', 'equalto', 'Male')|list|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-gender-male fs-2 text-success" style="opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow h-100" style="border-left-color: #e74a3b !important;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-uppercase text-danger fw-bold mb-1" style="font-size: 0.75rem;">Female Students</div>
+                        <div class="h4 mb-0 fw-bold">{{ students|selectattr('gender', 'equalto', 'Female')|list|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-gender-female fs-2 text-danger" style="opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow h-100" style="border-left-color: #36b9cc !important;">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-uppercase text-info fw-bold mb-1" style="font-size: 0.75rem;">Total Classes</div>
+                        <div class="h4 mb-0 fw-bold">{{ classes|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-book-fill fs-2 text-info" style="opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="search-box">
+                            <i class="bi bi-search search-icon"></i>
+                            <input type="text" class="form-control form-control-lg" id="searchInput" 
+                                   placeholder="Search by name, roll number, or email...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select form-select-lg" id="classFilter">
+                            <option value="">All Classes</option>
+                            {% for class in classes %}
+                            <option value="{{ class.class_name }} - {{ class.section }}">{{ class.class_name }} - {{ class.section }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select form-select-lg" id="genderFilter">
+                            <option value="">All Genders</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Students List</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle" id="studentsTable">
+                        <thead style="background: linear-gradient(135deg, #f8f9fc 0%, #e9ecef 100%);">
+                            <tr>
+                                <th class="py-3 ps-4">#</th>
+                                <th class="py-3">Student</th>
+                                <th class="py-3">Roll No</th>
+                                <th class="py-3">Class</th>
+                                <th class="py-3">Gender</th>
+                                <th class="py-3">Contact</th>
+                                <th class="py-3">Admission Date</th>
+                                <th class="py-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr class="student-row">
+                                <td class="ps-4">{{ loop.index }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="student-avatar me-3">
+                                            {{ student.first_name[0] }}{{ student.last_name[0] }}
+                                        </div>
+                                        <div>
+                                            <strong>{{ student.first_name }} {{ student.last_name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ student.email or 'No email' }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-primary">{{ student.roll_number }}</span></td>
+                                <td>{{ student.class_name }} - {{ student.section }}</td>
+                                <td>
+                                    {% if student.gender == 'Male' %}
+                                        <i class="bi bi-gender-male text-primary"></i> Male
+                                    {% elif student.gender == 'Female' %}
+                                        <i class="bi bi-gender-female text-danger"></i> Female
+                                    {% else %}
+                                        <i class="bi bi-gender-ambiguous"></i> Other
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <i class="bi bi-telephone-fill text-success me-1"></i>
+                                    {{ student.phone or 'N/A' }}
+                                </td>
+                                <td>
+                                    <i class="bi bi-calendar-event text-info me-1"></i>
+                                    {{ student.admission_date.strftime('%b %d, %Y') if student.admission_date else 'N/A' }}
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-info action-btn" 
+                                            onclick="viewStudent({{ student.student_id }})"
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#viewStudentModal"
+                                            title="View Details">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-warning action-btn" 
+                                            onclick="editStudent({{ student.student_id }})"
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#editStudentModal"
+                                            title="Edit">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger action-btn" 
+                                            onclick="deleteStudent({{ student.student_id }}, '{{ student.first_name }} {{ student.last_name }}')"
+                                            title="Delete">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <i class="bi bi-inbox display-1 text-muted"></i>
+                                    <h4 class="text-muted mt-3">No Students Found</h4>
+                                    <p class="text-muted">Click "Add New Student" to register students</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-person-plus-fill me-2"></i>Add New Student</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_student') }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-hash text-primary me-1"></i>Roll Number *
+                            </label>
+                            <input type="text" class="form-control" name="roll_number" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-person text-primary me-1"></i>First Name *
+                            </label>
+                            <input type="text" class="form-control" name="first_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-person text-primary me-1"></i>Last Name *
+                            </label>
+                            <input type="text" class="form-control" name="last_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-book text-primary me-1"></i>Class *
+                            </label>
+                            <select class="form-select" name="class_id" required>
+                                <option value="">Select Class</option>
+                                {% for class in classes %}
+                                <option value="{{ class.class_id }}">{{ class.class_name }} - {{ class.section }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-gender-ambiguous text-primary me-1"></i>Gender *
+                            </label>
+                            <select class="form-select" name="gender" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-calendar text-primary me-1"></i>Date of Birth *
+                            </label>
+                            <input type="date" class="form-control" name="dob" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-telephone text-primary me-1"></i>Phone
+                            </label>
+                            <input type="tel" class="form-control" name="phone" placeholder="+91 12345 67890">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-envelope text-primary me-1"></i>Email
+                            </label>
+                            <input type="email" class="form-control" name="email" placeholder="student@example.com">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-geo-alt text-primary me-1"></i>Address
+                            </label>
+                            <textarea class="form-control" name="address" rows="2" placeholder="Enter full address"></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-calendar-check text-primary me-1"></i>Admission Date *
+                            </label>
+                            <input type="date" class="form-control" name="admission_date" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Add Student
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Student Modal -->
+<div class="modal fade" id="viewStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="bi bi-person-circle me-2"></i>Student Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <div class="student-avatar mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2.5rem;" id="view_avatar"></div>
+                    <h4 id="view_fullname"></h4>
+                    <p class="text-muted" id="view_roll"></p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="profile-detail">
+                            <i class="bi bi-person-fill text-primary"></i>
+                            <div>
+                                <small class="text-muted">First Name</small>
+                                <div class="fw-bold" id="view_firstname"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-detail">
+                            <i class="bi bi-person-fill text-primary"></i>
+                            <div>
+                                <small class="text-muted">Last Name</small>
+                                <div class="fw-bold" id="view_lastname"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-detail">
+                            <i class="bi bi-book-fill text-success"></i>
+                            <div>
+                                <small class="text-muted">Class</small>
+                                <div class="fw-bold" id="view_class"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-detail">
+                            <i class="bi bi-gender-ambiguous text-warning"></i>
+                            <div>
+                                <small class="text-muted">Gender</small>
+                                <div class="fw-bold" id="view_gender"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-detail">
+                            <i class="bi bi-calendar-event text-danger"></i>
+                            <div>
+                                <small class="text-muted">Date of Birth</small>
+                                <div class="fw-bold" id="view_dob"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-detail">
+                            <i class="bi bi-telephone-fill text-info"></i>
+                            <div>
+                                <small class="text-muted">Phone</small>
+                                <div class="fw-bold" id="view_phone"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="profile-detail">
+                            <i class="bi bi-envelope-fill text-primary"></i>
+                            <div>
+                                <small class="text-muted">Email</small>
+                                <div class="fw-bold" id="view_email"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="profile-detail">
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                            <div>
+                                <small class="text-muted">Address</small>
+                                <div class="fw-bold" id="view_address"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-detail">
+                            <i class="bi bi-calendar-check-fill text-success"></i>
+                            <div>
+                                <small class="text-muted">Admission Date</small>
+                                <div class="fw-bold" id="view_admission_date"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal fade" id="editStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i>Edit Student</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="editStudentForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Roll Number *</label>
+                            <input type="text" class="form-control" name="roll_number" id="edit_roll_number" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">First Name *</label>
+                            <input type="text" class="form-control" name="first_name" id="edit_first_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Last Name *</label>
+                            <input type="text" class="form-control" name="last_name" id="edit_last_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Class *</label>
+                            <select class="form-select" name="class_id" id="edit_class_id" required>
+                                {% for class in classes %}
+                                <option value="{{ class.class_id }}">{{ class.class_name }} - {{ class.section }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Gender *</label>
+                            <select class="form-select" name="gender" id="edit_gender" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Date of Birth *</label>
+                            <input type="date" class="form-control" name="dob" id="edit_dob" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Phone</label>
+                            <input type="tel" class="form-control" name="phone" id="edit_phone">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" class="form-control" name="email" id="edit_email">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-semibold">Address</label>
+                            <textarea class="form-control" name="address" id="edit_address" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Admission Date *</label>
+                            <input type="date" class="form-control" name="admission_date" id="edit_admission_date" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-check-circle me-2"></i>Update Student
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Form (Hidden) -->
+<form method="POST" id="deleteStudentForm" style="display: none;">
+    <input type="hidden" name="student_id" id="delete_student_id">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('keyup', filterTable);
+document.getElementById('classFilter').addEventListener('change', filterTable);
+document.getElementById('genderFilter').addEventListener('change', filterTable);
+
+function filterTable() {
+    const searchValue = document.getElementById('searchInput').value.toLowerCase();
+    const classValue = document.getElementById('classFilter').value;
+    const genderValue = document.getElementById('genderFilter').value;
+    const table = document.getElementById('studentsTable');
+    const rows = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        const cells = row.getElementsByTagName('td');
+        if (cells.length > 0) {
+            const studentName = cells[1].textContent.toLowerCase();
+            const rollNo = cells[2].textContent.toLowerCase();
+            const className = cells[3].textContent;
+            const gender = cells[4].textContent;
+            
+            const matchesSearch = studentName.includes(searchValue) || rollNo.includes(searchValue);
+            const matchesClass = !classValue || className.includes(classValue);
+            const matchesGender = !genderValue || gender.includes(genderValue);
+            
+            if (matchesSearch && matchesClass && matchesGender) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    }
+}
+
+// View student details
+function viewStudent(studentId) {
+    fetch(`/get_student/${studentId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const s = data.data;
+                document.getElementById('view_avatar').textContent = s.first_name[0] + s.last_name[0];
+                document.getElementById('view_fullname').textContent = s.first_name + ' ' + s.last_name;
+                document.getElementById('view_roll').textContent = 'Roll No: ' + s.roll_number;
+                document.getElementById('view_firstname').textContent = s.first_name;
+                document.getElementById('view_lastname').textContent = s.last_name;
+                document.getElementById('view_class').textContent = s.class_name + ' - ' + s.section;
+                document.getElementById('view_gender').textContent = s.gender;
+                document.getElementById('view_dob').textContent = s.date_of_birth || 'N/A';
+                document.getElementById('view_phone').textContent = s.phone || 'N/A';
+                document.getElementById('view_email').textContent = s.email || 'N/A';
+                document.getElementById('view_address').textContent = s.address || 'N/A';
+                document.getElementById('view_admission_date').textContent = s.admission_date || 'N/A';
+            }
+        });
+}
+
+// Edit student
+function editStudent(studentId) {
+    fetch(`/get_student/${studentId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const s = data.data;
+                document.getElementById('edit_roll_number').value = s.roll_number;
+                document.getElementById('edit_first_name').value = s.first_name;
+                document.getElementById('edit_last_name').value = s.last_name;
+                document.getElementById('edit_class_id').value = s.class_id;
+                document.getElementById('edit_gender').value = s.gender;
+                document.getElementById('edit_dob').value = s.date_of_birth;
+                document.getElementById('edit_phone').value = s.phone || '';
+                document.getElementById('edit_email').value = s.email || '';
+                document.getElementById('edit_address').value = s.address || '';
+                document.getElementById('edit_admission_date').value = s.admission_date;
+                
+                document.getElementById('editStudentForm').action = `/update_student/${studentId}`;
+            }
+        });
+}
+
+// Delete student
+function deleteStudent(studentId, studentName) {
+    if (confirm(`Are you sure you want to delete "${studentName}"?\n\nThis action cannot be undone!`)) {
+        const form = document.getElementById('deleteStudentForm');
+        form.action = `/delete_student/${studentId}`;
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

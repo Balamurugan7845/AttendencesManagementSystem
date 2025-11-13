@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block page_title %}Classes Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .class-card {
+        transition: all 0.3s;
+        border-left: 4px solid #4e73df;
+    }
+    
+    .class-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 2rem 0 rgba(58,59,69,.3);
+    }
+    
+    .class-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .student-count-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm class-header">
+            <div class="card-body text-white p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="mb-2"><i class="bi bi-book-fill me-2"></i>Classes Management</h3>
+                        <p class="mb-0" style="opacity: 0.85;">Manage all classes, sections, and assigned teachers</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#addClassModal">
+                            <i class="bi bi-plus-circle me-2"></i>Add New Class
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-left-primary shadow h-100 py-2" style="border-left: 4px solid #4e73df;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Classes</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ classes|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-book fs-2 text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card border-left-success shadow h-100 py-2" style="border-left: 4px solid #1cc88a;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Students</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {% set total_students = classes|sum(attribute='student_count') %}
+                            {{ total_students }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people fs-2 text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card border-left-info shadow h-100 py-2" style="border-left: 4px solid #36b9cc;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Academic Year</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">2024-2025</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-calendar-event fs-2 text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Classes List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>All Classes</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    {% for class in classes %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card class-card h-100 position-relative">
+                            <span class="student-count-badge badge bg-primary">
+                                {{ class.student_count }} Students
+                            </span>
+                            <div class="card-body">
+                                <h4 class="mb-3">
+                                    <i class="bi bi-bookmark-fill text-primary me-2"></i>
+                                    {{ class.class_name }}
+                                </h4>
+                                <div class="mb-2">
+                                    <i class="bi bi-grid-3x3-gap me-2 text-muted"></i>
+                                    <strong>Section:</strong> {{ class.section }}
+                                </div>
+                                <div class="mb-2">
+                                    <i class="bi bi-person-badge me-2 text-muted"></i>
+                                    <strong>Teacher:</strong> 
+                                    {{ class.teacher_name if class.teacher_name else 'Not Assigned' }}
+                                </div>
+                                <div class="mb-3">
+                                    <i class="bi bi-calendar-range me-2 text-muted"></i>
+                                    <strong>Year:</strong> {{ class.academic_year }}
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-warning flex-fill" 
+                                            onclick="editClass({{ class.class_id }})"
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#editClassModal">
+                                        <i class="bi bi-pencil-square me-1"></i>Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" 
+                                            onclick="deleteClass({{ class.class_id }}, '{{ class.class_name }} - {{ class.section }}')">
+                                        <i class="bi bi-trash me-1"></i>Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted"></i>
+                            <h4 class="text-muted mt-3">No Classes Found</h4>
+                            <p class="text-muted">Click "Add New Class" to create your first class</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Class Modal -->
+<div class="modal fade" id="addClassModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Add New Class</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_class') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-book-fill me-1 text-primary"></i>Class Name *
+                        </label>
+                        <input type="text" class="form-control" name="class_name" 
+                               placeholder="e.g., Class 10, Grade 5, Form 3" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-grid-3x3-gap me-1 text-primary"></i>Section *
+                        </label>
+                        <input type="text" class="form-control" name="section" 
+                               placeholder="e.g., A, B, C, Alpha, Beta" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-person-badge me-1 text-primary"></i>Teacher Name
+                        </label>
+                        <input type="text" class="form-control" name="teacher_name" 
+                               placeholder="e.g., Mr. John Smith, Mrs. Sarah Johnson">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>Enter the teacher's full name (optional)
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-calendar-range me-1 text-primary"></i>Academic Year *
+                        </label>
+                        <input type="text" class="form-control" name="academic_year" 
+                               placeholder="e.g., 2024-2025" value="2024-2025" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Add Class
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Class Modal -->
+<div class="modal fade" id="editClassModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Edit Class</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="editClassForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-book-fill me-1 text-warning"></i>Class Name *
+                        </label>
+                        <input type="text" class="form-control" name="class_name" id="edit_class_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-grid-3x3-gap me-1 text-warning"></i>Section *
+                        </label>
+                        <input type="text" class="form-control" name="section" id="edit_section" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-person-badge me-1 text-warning"></i>Teacher Name
+                        </label>
+                        <input type="text" class="form-control" name="teacher_name" id="edit_teacher_name" 
+                               placeholder="e.g., Mr. John Smith">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>Enter the teacher's full name (optional)
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-calendar-range me-1 text-warning"></i>Academic Year *
+                        </label>
+                        <input type="text" class="form-control" name="academic_year" id="edit_academic_year" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-check-circle me-2"></i>Update Class
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Form (Hidden) -->
+<form method="POST" id="deleteClassForm" style="display: none;">
+    <input type="hidden" name="class_id" id="delete_class_id">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editClass(classId) {
+    fetch(`/get_class/${classId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('edit_class_name').value = data.data.class_name;
+                document.getElementById('edit_section').value = data.data.section;
+                document.getElementById('edit_teacher_name').value = data.data.teacher_name || '';
+                document.getElementById('edit_academic_year').value = data.data.academic_year;
+                
+                document.getElementById('editClassForm').action = `/update_class/${classId}`;
+            }
+        });
+}
+
+function deleteClass(classId, className) {
+    if (confirm(`Are you sure you want to delete "${className}"?\n\nThis action cannot be undone!`)) {
+        const form = document.getElementById('deleteClassForm');
+        form.action = `/delete_class/${classId}`;
+        form.submit();
+    }
+}
+</script>
+{% endblock %}
